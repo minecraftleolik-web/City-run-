@@ -31,30 +31,30 @@ const material=c=>new THREE.MeshStandardMaterial({color:c});
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y+h/2,z);scene.add(m);return m}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),material(0x72ad68));floor.rotation.x=-Math.PI/2;floor.position.y=-.06;scene.add(floor);
 box(0,0,0,9,.08,110,0x55585a);box(0,0,0,110,.08,9,0x55585a);
-for(let i=-48;i<=48;i+=12){box(i,0,-14,7,7+Math.random()*8,7,0xd6c9b2);box(i,0,14,7,6+Math.random()*10,7,0xbecbd0)}
-for(let i=-42;i<=42;i+=12){box(-14,0,i,7,7+Math.random()*8,7,0xd8c6a9);box(14,0,i,7,6+Math.random()*9,7,0xc3ceb8)}
+const buildingColors=[0xd6c9b2,0xbecbd0,0xd8c6a9,0xc3ceb8,0xc8bfae];
+for(const [x,z] of [[-17,-34],[17,-34],[-17,-10],[17,12],[-17,34],[17,36],[-34,-22],[34,20]]){const h=7+Math.random()*7;box(x,0,z,7,h,7,buildingColors[Math.floor(Math.random()*buildingColors.length)])}
 for(let z=-44;z<45;z+=8)box(0,.08,z,.22,.02,3,0xf3e7a0);
 function tree(x,z){box(x,0,z,.55,2,.55,0x775039);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),material(0x32854b));crown.position.set(x,3,z);scene.add(crown)}
 for(let z=-40;z<=40;z+=10){tree(-20,z);tree(20,z)}
 function person(color){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,1.2,10),material(color));torso.position.y=1;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),material(0xf0c6a0));head.position.y=1.82;g.add(head);scene.add(g);return g}
 const player=person(0x287bd1);player.position.set(0,0,36);
-const pursuers=[{g:person(0xc64b3c),home:new THREE.Vector3(-5,0,4),phase:0},{g:person(0xc64b3c),home:new THREE.Vector3(6,0,-17),phase:2}];pursuers.forEach(p=>p.g.position.copy(p.home));
-const bins=[[-5,0,20],[5,0,-5],[-5,0,-29]].map(([x,y,z])=>box(x,y,z,1.4,1.3,1.2,0x354c55));
+const pursuers=Array.from({length:4},()=>{const x=THREE.MathUtils.randFloat(-8,8),z=THREE.MathUtils.randFloat(-43,43);const g=person(0xc64b3c);g.position.set(x,0,z);return {g,target:new THREE.Vector3(x,0,z),nextTurn:0}});
+const bins=[[-6,0,28],[6,0,12],[-6,0,-3],[6,0,-20],[-6,0,-38],[2,0,40],[0,0,-42],[0,0,0]].map(([x,y,z])=>{const b=box(x,y,z,1.4,1.3,1.2,0x354c55);b.userData.readyAt=0;return b;});
 
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')hide()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function bind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
 bind('l','arrowleft');bind('r','arrowright');bind('f','arrowup');bind('b','arrowdown');document.getElementById('hideBtn').addEventListener('pointerdown',e=>{e.preventDefault();hide()});
-let hidden=false,hideEnd=0,time=90,elapsed=0,ended=false,last=performance.now();
+let hidden=false,hideEnd=0,activeBin=null,time=90,elapsed=0,ended=false,last=performance.now();
 const msg=document.getElementById('msg');function say(t){msg.textContent=t;msg.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>msg.style.display='none',2300)}
-function hide(){if(ended)return;if(bins.some(b=>b.position.distanceTo(player.position)<3)){hidden=true;hideEnd=performance.now()+5000;say('Ты спрятался на 5 секунд!')}else say('Подойди ближе к мусорному баку.')}
+function hide(){if(ended||hidden)return;const near=bins.map(b=>({b,d:b.position.distanceTo(player.position)})).filter(x=>x.d<3).sort((a,b)=>a.d-b.d)[0];if(!near){say('Подойди ближе к мусорному баку.');return}const now=performance.now();if(now<near.b.userData.readyAt){say('Этот бак пока недоступен. Найди другой!');return}activeBin=near.b;activeBin.userData.readyAt=now+30000;player.position.set(activeBin.position.x,0,activeBin.position.z);player.visible=false;hidden=true;hideEnd=now+5000;say('Ты залез в мусорный бак!');}
 function jump(){if(grounded&&!hidden&&!ended){vy=7;grounded=false}}
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
 if(!ended){elapsed+=dt;if(elapsed>=1){elapsed=0;time--;document.getElementById('timer').textContent=time;if(time<=0){time=0;ended=true;say('Ты выжил! Уровень пройден!')}}}
-if(hidden&&now>hideEnd){hidden=false;say('Ты снова виден!')}
+if(hidden&&now>hideEnd){hidden=false;player.visible=true;player.position.x=activeBin.position.x+1.8;player.position.z=activeBin.position.z;activeBin=null;say('Ты выбрался из бака!')}
 const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
 if(!ended&&!hidden){const speed=(keys.shift?10:6)*dt;player.position.x=THREE.MathUtils.clamp(player.position.x+dx*speed,-9,9);player.position.z=THREE.MathUtils.clamp(player.position.z+dz*speed,-49,49);if(dx||dz)player.rotation.y=Math.atan2(dx,dz)}
 
-for(const p of pursuers){const d=p.g.position.distanceTo(player.position);if(!hidden&&!ended&&d<14){const v=player.position.clone().sub(p.g.position);v.y=0;v.normalize();p.g.position.addScaledVector(v,2.5*dt);p.g.lookAt(player.position.x,0,player.position.z);if(d<1.25){ended=true;say('Тебя поймали! Обнови страницу для повтора.')}}else{p.phase+=dt;p.g.position.x=p.home.x+Math.sin(p.phase)*2.5;p.g.position.z=p.home.z+Math.cos(p.phase)*2.5}}
+for(const p of pursuers){const d=p.g.position.distanceTo(player.position);if(!hidden&&!ended&&d<14){const v=player.position.clone().sub(p.g.position);v.y=0;v.normalize();p.g.position.addScaledVector(v,2.5*dt);p.g.lookAt(player.position.x,0,player.position.z);if(d<1.25){ended=true;say('Тебя поймали! Обнови страницу для повтора.')}}else{if(now>p.nextTurn){p.target.set(THREE.MathUtils.randFloat(-8,8),0,THREE.MathUtils.randFloat(-43,43));p.nextTurn=now+THREE.MathUtils.randFloat(2500,6000)}const v=p.target.clone().sub(p.g.position);v.y=0;if(v.length()>0.5){v.normalize();p.g.position.addScaledVector(v,1.25*dt);p.g.lookAt(p.g.position.x+v.x,0,p.g.position.z+v.z)}}}
 
 camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+11),.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z-2);renderer.render(scene,camera)}
 requestAnimationFrame(animate);
