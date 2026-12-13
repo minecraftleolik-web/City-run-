@@ -9,16 +9,15 @@
 #hud{position:fixed;top:12px;left:12px;padding:12px 15px;border-radius:12px;background:#10251ddd;color:white;z-index:2;line-height:1.5}
 #help{position:fixed;bottom:12px;left:12px;max-width:65vw;padding:10px 12px;border-radius:10px;background:#10251ddd;color:white;font-size:13px;z-index:2}
 #error{display:none;position:fixed;left:12px;right:12px;top:110px;padding:12px;background:#5b1720ee;color:white;border:2px solid #ff9a9a;border-radius:10px;z-index:10;white-space:pre-wrap;font:13px monospace}#msg{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#173b2ddd;color:white;border-radius:12px;z-index:3}
-#touch{display:none;position:fixed;right:14px;bottom:14px;z-index:4;gap:8px;align-items:center;flex-wrap:wrap;max-width:190px;justify-content:center}
-#touch button{width:55px;height:55px;border:0;border-radius:50%;background:#173b2ddd;color:white;font-size:20px}#touch button.action{width:118px;border-radius:18px;font-size:15px;background:#286b43}
-@media(pointer:coarse){#touch{display:flex}}
+#touch{display:none;position:fixed;left:16px;right:auto;bottom:18px;z-index:4;display:none;grid-template-columns:58px 58px 58px;grid-template-rows:58px 58px 58px;gap:5px;touch-action:none}\n#touch button{width:58px;height:58px;border:1px solid #ffffff66;border-radius:15px;background:#173b2ddd;color:white;font-size:24px;touch-action:none}#touch #f{grid-column:2;grid-row:1}#touch #l{grid-column:1;grid-row:2}#touch #hideBtn{grid-column:2;grid-row:2;width:58px;height:58px;padding:0;border-radius:50%;font-size:23px;background:#286b43}#touch #r{grid-column:3;grid-row:2}#touch #b{grid-column:2;grid-row:3}
+@media(pointer:coarse){#touch{display:grid}}
 </style>
 </head>
 <body>
 <div id="hud">🏙️ <b>CITY RUN — DEMO</b><br>Выживи: <span id="timer">90</span> сек.</div>
 <div id="help">WASD / стрелки — движение · Shift — бег · E — спрятаться у бака</div>
 <div id="msg"></div><div id="error"></div>
-<div id="touch"><button id="l">◀</button><button id="f">▲</button><button id="b">▼</button><button id="r">▶</button><button id="hideBtn" class="action">🗑️ Спрятаться</button></div>
+<div id="touch"><button id="f" aria-label="Вперёд">▲</button><button id="l" aria-label="Влево">◀</button><button id="hideBtn" aria-label="Спрятаться">🗑️</button><button id="r" aria-label="Вправо">▶</button><button id="b" aria-label="Назад">▼</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById(&quot;error&quot;).style.display=&quot;block&quot;;document.getElementById(&quot;error&quot;).textContent=&quot;Не удалось загрузить Three.js с CDN. Проверь интернет или блокировку сайта.&quot;"></script>
 <script>
 window.addEventListener('error',function(e){var p=document.getElementById('error');p.style.display='block';p.textContent='JavaScript: '+(e.message||'неизвестная ошибка')+' | строка '+(e.lineno||'?')});
