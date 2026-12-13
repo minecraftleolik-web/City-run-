@@ -9,16 +9,16 @@
 #hud{position:fixed;top:12px;left:12px;padding:12px 15px;border-radius:12px;background:#10251ddd;color:white;z-index:2;line-height:1.5}
 #help{position:fixed;bottom:12px;left:12px;max-width:65vw;padding:10px 12px;border-radius:10px;background:#10251ddd;color:white;font-size:13px;z-index:2}
 #error{display:none;position:fixed;left:12px;right:12px;top:110px;padding:12px;background:#5b1720ee;color:white;border:2px solid #ff9a9a;border-radius:10px;z-index:10;white-space:pre-wrap;font:13px monospace}#msg{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#173b2ddd;color:white;border-radius:12px;z-index:3}
-#touch{display:none;position:fixed;right:14px;bottom:14px;z-index:4;gap:8px}
-#touch button{width:55px;height:55px;border:0;border-radius:50%;background:#173b2ddd;color:white;font-size:20px}
+#touch{display:none;position:fixed;right:14px;bottom:14px;z-index:4;gap:8px;align-items:center;flex-wrap:wrap;max-width:190px;justify-content:center}
+#touch button{width:55px;height:55px;border:0;border-radius:50%;background:#173b2ddd;color:white;font-size:20px}#touch button.action{width:118px;border-radius:18px;font-size:15px;background:#286b43}
 @media(pointer:coarse){#touch{display:flex}}
 </style>
 </head>
 <body>
-<div id="hud">🏙️ <b>CITY RUN — DEMO</b><br>Время: <span id="timer">90</span> сек.<br>Доберись до зелёной зоны!</div>
-<div id="help">WASD / стрелки — движение · Shift — бег · Space — прыжок · E — спрятаться у бака</div>
+<div id="hud">🏙️ <b>CITY RUN — DEMO</b><br>Выживи: <span id="timer">90</span> сек.</div>
+<div id="help">WASD / стрелки — движение · Shift — бег · E — спрятаться у бака</div>
 <div id="msg"></div><div id="error"></div>
-<div id="touch"><button id="l">◀</button><button id="f">▲</button><button id="r">▶</button><button id="j">⬆</button></div>
+<div id="touch"><button id="l">◀</button><button id="f">▲</button><button id="b">▼</button><button id="r">▶</button><button id="hideBtn" class="action">🗑️ Спрятаться</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.getElementById(&quot;error&quot;).style.display=&quot;block&quot;;document.getElementById(&quot;error&quot;).textContent=&quot;Не удалось загрузить Three.js с CDN. Проверь интернет или блокировку сайта.&quot;"></script>
 <script>
 window.addEventListener('error',function(e){var p=document.getElementById('error');p.style.display='block';p.textContent='JavaScript: '+(e.message||'неизвестная ошибка')+' | строка '+(e.lineno||'?')});
@@ -41,22 +41,22 @@ function person(color){const g=new THREE.Group();const torso=new THREE.Mesh(new 
 const player=person(0x287bd1);player.position.set(0,0,36);
 const pursuers=[{g:person(0xc64b3c),home:new THREE.Vector3(-5,0,4),phase:0},{g:person(0xc64b3c),home:new THREE.Vector3(6,0,-17),phase:2}];pursuers.forEach(p=>p.g.position.copy(p.home));
 const bins=[[-5,0,20],[5,0,-5],[-5,0,-29]].map(([x,y,z])=>box(x,y,z,1.4,1.3,1.2,0x354c55));
-const goal=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.15,24),new THREE.MeshStandardMaterial({color:0x38e36c,emissive:0x124d20}));goal.position.set(0,.08,-44);scene.add(goal);
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')hide();if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')hide()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function bind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
-bind('l','arrowleft');bind('r','arrowright');bind('f','arrowup');document.getElementById('j').addEventListener('pointerdown',jump);
-let hidden=false,hideEnd=0,vy=0,grounded=true,time=90,elapsed=0,ended=false,last=performance.now();
+bind('l','arrowleft');bind('r','arrowright');bind('f','arrowup');bind('b','arrowdown');document.getElementById('hideBtn').addEventListener('pointerdown',e=>{e.preventDefault();hide()});
+let hidden=false,hideEnd=0,time=90,elapsed=0,ended=false,last=performance.now();
 const msg=document.getElementById('msg');function say(t){msg.textContent=t;msg.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>msg.style.display='none',2300)}
 function hide(){if(ended)return;if(bins.some(b=>b.position.distanceTo(player.position)<3)){hidden=true;hideEnd=performance.now()+5000;say('Ты спрятался на 5 секунд!')}else say('Подойди ближе к мусорному баку.')}
 function jump(){if(grounded&&!hidden&&!ended){vy=7;grounded=false}}
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
-if(!ended){elapsed+=dt;if(elapsed>=1){elapsed=0;time--;document.getElementById('timer').textContent=time;if(time<=0){ended=true;say('Время вышло! Обнови страницу для повтора.')}}}
+if(!ended){elapsed+=dt;if(elapsed>=1){elapsed=0;time--;document.getElementById('timer').textContent=time;if(time<=0){time=0;ended=true;say('Ты выжил! Уровень пройден!')}}}
 if(hidden&&now>hideEnd){hidden=false;say('Ты снова виден!')}
 const dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
 if(!ended&&!hidden){const speed=(keys.shift?10:6)*dt;player.position.x=THREE.MathUtils.clamp(player.position.x+dx*speed,-9,9);player.position.z=THREE.MathUtils.clamp(player.position.z+dz*speed,-49,49);if(dx||dz)player.rotation.y=Math.atan2(dx,dz)}
-if(!grounded){player.position.y+=vy*dt;vy-=18*dt;if(player.position.y<=0){player.position.y=0;vy=0;grounded=true}}
+
 for(const p of pursuers){const d=p.g.position.distanceTo(player.position);if(!hidden&&!ended&&d<14){const v=player.position.clone().sub(p.g.position);v.y=0;v.normalize();p.g.position.addScaledVector(v,2.5*dt);p.g.lookAt(player.position.x,0,player.position.z);if(d<1.25){ended=true;say('Тебя поймали! Обнови страницу для повтора.')}}else{p.phase+=dt;p.g.position.x=p.home.x+Math.sin(p.phase)*2.5;p.g.position.z=p.home.z+Math.cos(p.phase)*2.5}}
-if(!ended&&player.position.distanceTo(goal.position)<3){ended=true;say('Уровень пройден! Отличная работа!')}
+
 camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+11),.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z-2);renderer.render(scene,camera)}
 requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
