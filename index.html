@@ -25,9 +25,9 @@ window.addEventListener('error',function(e){var p=document.getElementById('error
 (()=>{
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd5e8);scene.fog=new THREE.Fog(0x9bd5e8,40,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x61745a,2));
-const sun=new THREE.DirectionalLight(0xffffff,1.2);sun.position.set(-20,35,15);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);renderer.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0';document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x61745a,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.65);sun.position.set(-20,35,15);scene.add(sun);
 const material=c=>new THREE.MeshStandardMaterial({color:c});
 function box(x,y,z,w,h,d,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(c));m.position.set(x,y+h/2,z);scene.add(m);return m}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(120,120),material(0x72ad68));floor.rotation.x=-Math.PI/2;floor.position.y=-.06;scene.add(floor);
@@ -59,7 +59,7 @@ for(const p of pursuers){const d=p.g.position.distanceTo(player.position);if(!hi
 if(!ended&&player.position.distanceTo(goal.position)<3){ended=true;say('Уровень пройден! Отличная работа!')}
 camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+7,player.position.z+11),.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z-2);renderer.render(scene,camera)}
 requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
 })();
 </script>
 </body></html>
