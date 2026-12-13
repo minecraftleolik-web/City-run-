@@ -36,7 +36,7 @@ for(let i=-42;i<=42;i+=12){box(-14,0,i,7,7+Math.random()*8,7,0xd8c6a9);box(14,0,
 for(let z=-44;z<45;z+=8)box(0,.08,z,.22,.02,3,0xf3e7a0);
 function tree(x,z){box(x,0,z,.55,2,.55,0x775039);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.6,10,8),material(0x32854b));crown.position.set(x,3,z);scene.add(crown)}
 for(let z=-40;z<=40;z+=10){tree(-20,z);tree(20,z)}
-function person(color){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.8,4,8),material(color));torso.position.y=1;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),material(0xf0c6a0));head.position.y=1.82;g.add(head);scene.add(g);return g}
+function person(color){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,1.2,10),material(color));torso.position.y=1;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.31,12,10),material(0xf0c6a0));head.position.y=1.82;g.add(head);scene.add(g);return g}
 const player=person(0x287bd1);player.position.set(0,0,36);
 const pursuers=[{g:person(0xc64b3c),home:new THREE.Vector3(-5,0,4),phase:0},{g:person(0xc64b3c),home:new THREE.Vector3(6,0,-17),phase:2}];pursuers.forEach(p=>p.g.position.copy(p.home));
 const bins=[[-5,0,20],[5,0,-5],[-5,0,-29]].map(([x,y,z])=>box(x,y,z,1.4,1.3,1.2,0x354c55));
