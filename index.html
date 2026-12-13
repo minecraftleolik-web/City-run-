@@ -57,7 +57,6 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCa
 document.getElementById('use').onclick=useAction;document.getElementById('hide').onclick=useAction;document.getElementById('sprint').onpointerdown=()=>sprinting=true;['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('sprint').addEventListener(ev,()=>sprinting=false));
 let stick=document.getElementById('stick'),nub=document.getElementById('nub');stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);moveStick(e)};stick.onpointermove=e=>{if(e.buttons)moveStick(e)};function moveStick(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),m=48,l=Math.hypot(x,y);if(l>m){x=x/l*m;y=y/l*m}joystick.x=x/m;joystick.y=y/m;nub.style.transform='translate('+x+'px,'+y+'px)'}function resetStick(){joystick.x=joystick.y=0;nub.style.transform=''}stick.onpointerup=resetStick;stick.onpointercancel=resetStick;
 addEventListener('resize',()=>{if(camera&&renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
-}
 showMenu();
 })();
 </script></body></html>
